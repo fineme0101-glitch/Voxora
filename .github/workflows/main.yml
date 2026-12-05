@@ -21,19 +21,23 @@ jobs:
             exit 1
           fi
 
-      - name: Extract ZIP
+      - name: Extract project files
         run: |
           mkdir -p "$RUNNER_TEMP/voxora-unpacked"
           unzip -q "VOXORA-STUDIO-STARTER.zip" -d "$RUNNER_TEMP/voxora-unpacked"
 
-          if [ ! -d "$RUNNER_TEMP/voxora-unpacked/VOXORA-STUDIO" ]; then
-            echo "ERROR: Expected folder VOXORA-STUDIO was not found inside the ZIP."
-            echo "ZIP contents:"
+          PROJECT_DIR="$RUNNER_TEMP/voxora-unpacked/VOXORA-STUDIO"
+          if [ ! -d "$PROJECT_DIR" ]; then
+            echo "ERROR: Expected VOXORA-STUDIO folder was not found inside the ZIP."
             find "$RUNNER_TEMP/voxora-unpacked" -maxdepth 3 -print
             exit 1
           fi
 
-          cp -a "$RUNNER_TEMP/voxora-unpacked/VOXORA-STUDIO/." .
+          cp -a "$PROJECT_DIR/." .
+
+          # GitHub blocks GITHUB_TOKEN from creating/updating workflow files.
+          # Leave the APK build workflow out of this automated commit.
+          rm -f ".github/workflows/android-apk.yml"
 
       - name: Commit extracted project files
         run: |
