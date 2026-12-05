@@ -1,0 +1,49 @@
+name: Extract Voxora Starter ZIP
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check ZIP file
+        run: |
+          if [ ! -f "VOXORA-STUDIO-STARTER.zip" ]; then
+            echo "ERROR: VOXORA-STUDIO-STARTER.zip was not found in the repository root."
+            exit 1
+          fi
+
+      - name: Extract ZIP
+        run: |
+          mkdir -p "$RUNNER_TEMP/voxora-unpacked"
+          unzip -q "VOXORA-STUDIO-STARTER.zip" -d "$RUNNER_TEMP/voxora-unpacked"
+
+          if [ ! -d "$RUNNER_TEMP/voxora-unpacked/VOXORA-STUDIO" ]; then
+            echo "ERROR: Expected folder VOXORA-STUDIO was not found inside the ZIP."
+            echo "ZIP contents:"
+            find "$RUNNER_TEMP/voxora-unpacked" -maxdepth 3 -print
+            exit 1
+          fi
+
+          cp -a "$RUNNER_TEMP/voxora-unpacked/VOXORA-STUDIO/." .
+
+      - name: Commit extracted project files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No extracted changes to commit."
+          else
+            git commit -m "Extract Voxora Studio starter project"
+            git push
+          fi
